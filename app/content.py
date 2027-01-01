@@ -11,12 +11,13 @@ def add(slug,title,topic,difficulty,signature,description,examples,hidden,soluti
         examples=[{'args':a,'expected':b} for a,b in examples],hidden=[{'args':a,'expected':b} for a,b in hidden],
         solution=solution.strip()+'\n',hint=hint))
 
-add('two-sum','Two Sum','Python & DSA','Easy','nums, target','Return the indices of the first pair found while scanning left to right (earliest prior index). Return [] if no pair exists.',[([[2,7,11,15],9],[0,1])],[([[3,3],6],[0,1]),([[1,4,2,5],6],[1,2]),([[],0],[])],'''def solve(nums,target):
+add('two-sum','Two Sum','Python & DSA','Easy','nums, target','Given a list of integers nums and an integer target, return the zero-based indices of two distinct elements whose sum equals target. If several pairs exist, scan from left to right and return the first matching pair, using the earliest prior index. Return an empty list if no matching pair exists.',[([[2,7,11,15],9],[0,1])],[([[3,3],6],[0,1]),([[1,4,2,5],6],[1,2]),([[],0],[])],'''def solve(nums,target):
     seen={}
     for i,x in enumerate(nums):
         if target-x in seen: return [seen[target-x],i]
         seen.setdefault(x,i)
     return []''','Store previously seen values in a hash map.')
+PROBLEMS[-1]['examples'][0]['explanation'] = 'nums[0] + nums[1] = 2 + 7 = 9, so return [0, 1].'
 add('moving-average','Moving Average','Python & DSA','Easy','nums, k','Return averages of each contiguous window of size k. Return [] if k is invalid.',[([[1,2,3,4],2],[1.5,2.5,3.5])],[([[5],1],[5]),([[2,4],3],[]),([[-2,2,6],2],[0,4])],'''def solve(nums,k):
     if k<=0 or k>len(nums): return []
     s=sum(nums[:k]); out=[s/k]

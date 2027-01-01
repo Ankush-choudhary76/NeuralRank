@@ -18,3 +18,13 @@ body.dark{--bg:#10121b;--panel:#191d2a;--panel2:#202637;--line:#2d3548;--text:#e
 #auth-form #invite-group:not([hidden]){display:flex;flex-direction:column;gap:9px}
 #auth-submit{margin-top:12px}
 @media(max-width:720px){.account-link{min-width:60px;max-width:90px;font-size:10px;padding:0 7px}.account-panel{padding:20px}}
+
+/* Named inputs and compact outputs are easier to read than wire-format JSON. */
+.example-card{margin:12px 0 18px;border:1px solid var(--line);border-radius:10px;overflow:hidden;background:var(--panel2)}
+.example-card h3{font-size:13px;margin:0;padding:12px 15px;border-bottom:1px solid var(--line)}
+.example-field{padding:11px 15px}
+.example-field+.example-field{border-top:1px solid var(--line)}
+.example-field>span,.example-explanation>strong{display:block;font-size:11px;font-weight:750;color:var(--muted);margin-bottom:5px}
+.example-field pre{margin:0;padding:0;background:transparent;border:0;font-size:13px;white-space:pre-wrap;overflow-wrap:anywhere;word-break:normal;line-height:1.7}
+.example-explanation{padding:11px 15px;border-top:1px solid var(--line)}
+.example-explanation p{margin:0;font-size:13px}
