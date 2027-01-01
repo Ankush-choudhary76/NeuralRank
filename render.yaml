@@ -1,0 +1,30 @@
+# Free preview web service. Use an external PostgreSQL URL (e.g. Neon free tier).
+services:
+  - type: web
+    name: neuralrank
+    runtime: python
+    plan: free
+    buildCommand: pip install -r requirements.txt
+    startCommand: uvicorn app.main:app --host 0.0.0.0 --port $PORT
+    healthCheckPath: /healthz
+    envVars:
+      - key: NR_PUBLIC
+        value: "1"
+      - key: PYTHON_VERSION
+        value: "3.12.8"
+      - key: DATABASE_URL
+        sync: false
+      - key: JUDGE0_URL
+        sync: false
+      - key: JUDGE0_API_KEY
+        sync: false
+      - key: JUDGE0_AUTH_HEADER
+        value: X-Auth-Token
+      - key: JUDGE0_LANGUAGE_ID
+        value: "71"
+      - key: NR_INVITE_CODE
+        sync: false
+      - key: NR_DAILY_RUNS_PER_USER
+        value: "20"
+      - key: NR_DAILY_RUNS_TOTAL
+        value: "100"

@@ -1,4 +1,5 @@
 import json, math, os, shutil, subprocess, threading, uuid, time
+from . import database, remote_judge
 
 IMAGE=os.environ.get('NEURALRANK_JUDGE_IMAGE','neuralrank-judge:local')
 SLOTS=threading.BoundedSemaphore(2)
@@ -12,14 +13,14 @@ def equal(a,b):
     if type(a) is dict and type(b) is dict: return a.keys()==b.keys() and all(equal(a[k],b[k]) for k in a)
     return type(a) is type(b) and a==b
 
-def available():
+def local_available():
     if not shutil.which('docker'): return False
     try:
         return subprocess.run(['docker','image','inspect',IMAGE],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=3).returncode==0
     except (OSError,subprocess.TimeoutExpired): return False
 
-def run_code(code,tests,hidden=False):
-    if not available(): return {'verdict':'Judge unavailable','message':'Start Docker and build the judge image: docker build -t neuralrank-judge:local judge','passed':0,'total':len(tests)}
+def local_run_code(code,tests,hidden=False):
+    if not local_available(): return {'verdict':'Judge unavailable','message':'Start Docker and build the judge image: docker build -t neuralrank-judge:local judge','passed':0,'total':len(tests)}
     if not SLOTS.acquire(blocking=False): return {'verdict':'Judge busy','message':'Try again shortly.','passed':0,'total':len(tests)}
     name='nr-'+uuid.uuid4().hex
     command=['docker','run','--rm','--name',name,'--pull=never','-i','--network=none','--read-only','--cap-drop=ALL','--security-opt=no-new-privileges','--user=65534:65534','--pids-limit=32','--memory=256m','--memory-swap=256m','--cpus=0.75','--ulimit','nofile=64:64','--tmpfs','/tmp:rw,noexec,nosuid,size=16m',IMAGE]
@@ -65,3 +66,18 @@ def run_code(code,tests,hidden=False):
         try: subprocess.run(['docker','rm','-f',name],stdout=subprocess.DEVNULL,stderr=subprocess.DEVNULL,timeout=4)
         except (OSError,subprocess.TimeoutExpired): pass
         SLOTS.release()
+
+def mode():
+    return "Remote Judge0" if os.getenv("JUDGE0_URL") or database.PUBLIC else "Docker CPU judge"
+
+def available():
+    if mode()=="Remote Judge0":return remote_judge.config() is not None
+    return local_available()
+
+def run_code(code,tests,hidden=False):
+    if mode()=="Remote Judge0":
+        if not SLOTS.acquire(blocking=False):
+            return {"verdict":"Judge busy","message":"Try again shortly.","passed":0,"total":len(tests)}
+        try:return remote_judge.execute(code,tests,hidden,equal)
+        finally:SLOTS.release()
+    return local_run_code(code,tests,hidden)
