@@ -4,3 +4,9 @@ __pycache__/
 *.sqlite3
 .env
 .DS_Store
+
+# Neon CLI local credentials and environment
+.env.local
+.env.*.local
+.neon
+node_modules/

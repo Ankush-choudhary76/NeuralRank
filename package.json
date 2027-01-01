@@ -1,0 +1,14 @@
+{
+  "dependencies": {
+    "@neon/config": "^1.20.2",
+    "@neon/env": "^2.2.3"
+  },
+  "name": "neuralrank",
+  "version": "0.3.0",
+  "private": true,
+  "scripts": {
+    "build": "node --check app/static/app.js && python3 -m compileall -q app judge scripts",
+    "start": "python3 -m uvicorn app.main:app --host 127.0.0.1 --port 8000",
+    "smoke:db": "python3 -m scripts.smoke_database"
+  }
+}
